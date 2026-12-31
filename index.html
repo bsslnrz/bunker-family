@@ -14,8 +14,18 @@ const decks={
 Секрет:["Собрал прибор из подручных вещей","Знает много полезных игр","Однажды организовал большое мероприятие","Умеет чинить бытовые вещи","Ведёт подробные записи","Легко находит общий язык","Скрывает важную информацию о своём прошлом","Когда-то бросил команду в трудный момент","Не умеет хранить чужие секреты","Боится признаться в одной большой ошибке"]}
 const scenes=[["Зомби-апокалипсис","Мир охвачен зомби-апокалипсисом. Большая часть городов разрушена, безопасные зоны постепенно исчезают. Запасы ограничены, а бункер рассчитан только на часть группы. Вам предстоит решить, кто попадёт внутрь и как вы будете выживать вместе."]];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function enc(o){
+ const bytes=new TextEncoder().encode(JSON.stringify(o));
+ let binary=""; bytes.forEach(b=>binary+=String.fromCharCode(b));
+ return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+}
+function dec(s){
+ s=String(s||"").trim().replace(/^.*(?:\\?|&)card=/,"").replace(/#.*$/,"").replace(/\\s/g,"");
+ s=s.replace(/-/g,"+").replace(/_/g,"/");
+ while(s.length%4)s+="=";
+ const binary=atob(s),bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+ return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+}
 function make(){
  let names=document.getElementById("names").value.split(",").map(x=>x.trim()).filter(Boolean);
  if(names.length<3||names.length>10)return alert("Нужно от 3 до 10 игроков");
@@ -58,7 +68,15 @@ function make(){
  });
 }
 function load(){
- const token=new URLSearchParams(location.search).get("card")||(location.hash.startsWith("#card=")?location.hash.slice(6):null);
+ let token=null;
+ try{
+  token=new URL(location.href).searchParams.get("card");
+  if(!token && location.hash.startsWith("#card=")) token=location.hash.slice(6);
+  if(!token){
+   const match=location.href.match(/[?&]card=([^&#]+)/);
+   if(match) token=match[1];
+  }
+ }catch(e){}
  if(!token)return;
  try{
   let d=dec(token);
@@ -81,7 +99,7 @@ function load(){
   });
   document.getElementById("pScenario").textContent=d.scene[0];
   document.getElementById("pText").textContent=d.scene[1];
- }catch(e){alert("Ссылка повреждена")}
+ }catch(e){console.error("Bunker card link error:",e);alert("Не удалось открыть карточку. Попроси ведущего создать новую ссылку и отправить её целиком. Ошибка: "+(e&&e.message?e.message:"неизвестная"))}
 }
 load();
 </script></html>
