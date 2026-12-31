@@ -1,9 +1,17 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a15"><title>Бункер — Family Edition</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101a15;color:#f4efdf;font:16px system-ui;padding:22px}main{max-width:720px;margin:auto}h1{font-size:clamp(42px,9vw,68px);line-height:.95;margin:25px 0}em{color:#c8e58e;font-style:normal}.muted{color:#b8c5b9;line-height:1.6}.panel{background:#1b2a21;border:1px solid #405a46;border-radius:18px;padding:20px;margin:16px 0}button,input,select{font:inherit;border-radius:10px;padding:11px;border:1px solid #58705d}button{background:#c8e58e;color:#172219;font-weight:800;cursor:pointer}input,select{background:#142019;color:#fff;max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0}.link{overflow-wrap:anywhere;font-size:12px;background:#142019;padding:10px;border-radius:8px;flex:1}.card{background:#26392d;border:1px solid #49614c;padding:14px;border-radius:12px;margin:8px 0}.tag{color:#c8e58e;font-size:12px;font-weight:800;letter-spacing:2px}.hide{display:none}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;background:#101a15;color:#f4efdf;font:16px system-ui;padding:22px}main{max-width:720px;margin:auto}h1{font-size:clamp(42px,9vw,68px);line-height:.95;margin:25px 0}em{color:#c8e58e;font-style:normal}.muted{color:#b8c5b9;line-height:1.6}.panel{background:#1b2a21;border:1px solid #405a46;border-radius:18px;padding:20px;margin:16px 0}button,input,select{font:inherit;border-radius:10px;padding:11px;border:1px solid #58705d}button{background:#c8e58e;color:#172219;font-weight:800;cursor:pointer}input,select{background:#142019;color:#fff;max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0}.link{overflow-wrap:anywhere;font-size:12px;background:#142019;padding:10px;border-radius:8px;flex:1}.card{background:#26392d;border:1px solid #49614c;padding:14px;border-radius:12px;margin:8px 0}.tag{color:#c8e58e;font-size:12px;font-weight:800;letter-spacing:2px}.hide{display:none}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.opened{border-color:#c8e58e;background:#304634}.card button{margin-top:10px;width:100%}.status{font-size:12px;color:#c8e58e;margin-top:7px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style><main><div class="tag">БУНКЕР / FAMILY EDITION</div><section id="home"><h1>Кто попадёт<br>в <em>бункер?</em></h1><p class="muted">Семейная игра на выживание. Каждый участник открывает свою карточку на телефоне. Без регистрации и базы данных.</p><div class="panel"><b>Создать игру</b><p class="muted">Введи имена игроков через запятую (от 3 до 10).</p><input id="names" style="width:100%" placeholder="Алия, Данияр, Мама, Папа"><p class="row">Мест в бункере <select id="cap"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></p><button onclick="make()">Раздать карточки →</button></div></section><section id="host" class="hide panel"><h2>Персональные ссылки</h2><p class="muted">Отправь каждому только его ссылку.</p><div id="links"></div><h3 id="scenario"></h3><p class="muted" id="scenarioText"></p><button onclick="location.reload()">Новая игра</button></section><section id="player" class="hide"><div class="panel"><div class="tag">ТВОЯ ЛИЧНАЯ КАРТОЧКА</div><h2 id="pname"></h2><p class="muted">Не показывай экран другим до обсуждения.</p><div id="cards" class="grid"></div><h3 id="pScenario"></h3><p class="muted" id="pText"></p></div></section></main>
 <script>
-const decks={Профессия:["Ветеринар","Учитель","Инженер","Повар","Садовник","Врач","Программист","Механик","Музыкант","Фермер"],Навык:["Первая помощь","Ремонт техники","Выращивание овощей","Очистка воды","Переговоры","Строительство","Готовка","Навигация","Шитьё","Планирование запасов"],Здоровье:["Отличная форма","Нужен отдых","Сезонная аллергия","Выносливый","Нужны очки","Чувствителен к жаре","Хорошо переносит холод"],Багаж:["Аптечка","Инструменты","Семена","Фильтр для воды","Радиоприёмник","Тёплые одеяла","Фонарик","Карта местности","Запас батареек","Набор посуды"],Характер:["Наблюдательный","Терпеливый","Общительный","Практичный","С чувством юмора","Внимателен к деталям","Умеет слушать"],Секрет:["Собрал прибор из подручных вещей","Знает много полезных игр","Однажды организовал большое мероприятие","Умеет чинить бытовые вещи","Ведёт подробные записи","Легко находит общий язык"]};
+const decks={
+Биология:["Женщина, 19 лет","Мужчина, 22 года","Женщина, 27 лет","Мужчина, 31 год","Женщина, 34 года","Мужчина, 38 лет","Женщина, 42 года","Мужчина, 46 лет","Женщина, 51 год","Мужчина, 56 лет","Женщина, 63 года","Мужчина, 68 лет"],
+Профессия:["Ветеринар","Учитель","Инженер","Повар","Садовник","Врач","Программист","Механик","Музыкант","Фермер"],
+Навык:["Первая помощь","Ремонт техники","Выращивание овощей","Очистка воды","Переговоры","Строительство","Готовка","Навигация","Шитьё","Планирование запасов"],
+Здоровье:["Отличная форма","Нужен отдых","Сезонная аллергия","Выносливый","Нужны очки","Чувствителен к жаре","Плохо переносит холод","Часто укачивает","Слабое зрение","Быстро устаёт"],
+Багаж:["Три левых ботинка — и все разные","Пакет пустых пакетов","Сломанный будильник","Коллекция камней без объяснений","Половина пазла на 1000 деталей","Пять метров скотча, который не клеится","Пустой кошелёк и старые чеки","Надувной фламинго без насоса","Коробка пуговиц","Одинокая крышка от кастрюли","Справочник по вязанию","Пачка семян овощей","Аптечка","Фильтр для воды","Радиоприёмник","Инструменты","Тёплые одеяла","Фонарик","Запас батареек","Карта местности"],
+Характер:["Наблюдательный","Терпеливый","Общительный","Практичный","С чувством юмора","Внимателен к деталям","Умеет слушать"],
+Фобии:["Боязнь темноты","Боязнь замкнутых пространств","Боязнь пауков","Боязнь высоты","Боязнь грозы","Боязнь глубокой воды","Боязнь змей","Боязнь крови","Боязнь громких звуков","Боязнь больших скоплений людей","Боязнь птиц","Боязнь лифтов"],
+Секрет:["Собрал прибор из подручных вещей","Знает много полезных игр","Однажды организовал большое мероприятие","Умеет чинить бытовые вещи","Ведёт подробные записи","Легко находит общий язык"]}
 const scenes=[["Долгая зима","Холодная зима нарушила снабжение региона. Бункер рассчитан на длительное проживание."],["Большой паводок","Вода затопила дороги и часть поселений. Нужно обустроить безопасное место."],["Сбой энергосистемы","Регион остался без электричества и связи. Неизвестно, когда всё заработает снова."],["Пыльная буря","Буря сделала воздух снаружи непригодным. В бункере есть фильтрация."]];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
@@ -49,6 +57,29 @@ function make(){
   item.append(name,link,button); links.append(item);
  });
 }
-function load(){if(!location.hash.startsWith("#card="))return;try{let d=dec(location.hash.slice(6));document.getElementById("home").classList.add("hide");document.getElementById("player").classList.remove("hide");document.getElementById("pname").textContent=d.name;document.getElementById("cards").innerHTML=Object.entries(d.card).map(([k,v])=>'<div class="card"><div class="tag">'+k+'</div><b>'+v+'</b></div>').join("");document.getElementById("pScenario").textContent=d.scene[0];document.getElementById("pText").textContent=d.scene[1]}catch(e){alert("Ссылка повреждена")}}
+function load(){
+ if(!location.hash.startsWith("#card="))return;
+ try{
+  let d=dec(location.hash.slice(6));
+  document.getElementById("home").classList.add("hide");
+  document.getElementById("player").classList.remove("hide");
+  document.getElementById("pname").textContent=d.name;
+  const cards=document.getElementById("cards"); cards.replaceChildren();
+  const key="bunker-opened-"+location.hash.slice(6,30);
+  let opened={}; try{opened=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+  Object.entries(d.card).forEach(([k,v])=>{
+   const item=document.createElement("div"); item.className="card"+(opened[k]?" opened":"");
+   const title=document.createElement("div"); title.className="tag"; title.textContent=k;
+   const value=document.createElement("b"); value.textContent=v;
+   const status=document.createElement("div"); status.className="status";
+   const button=document.createElement("button"); button.type="button";
+   const render=()=>{button.textContent=opened[k]?"✓ Открыта · нажми, чтобы отменить":"Отметить как открытую";status.textContent=opened[k]?"Ты уже открыл(а) эту характеристику":"Ещё не открыта";item.classList.toggle("opened",!!opened[k])};
+   button.addEventListener("click",()=>{opened[k]=!opened[k];try{localStorage.setItem(key,JSON.stringify(opened))}catch(e){}render()});
+   item.append(title,value,button,status);cards.append(item);render();
+  });
+  document.getElementById("pScenario").textContent=d.scene[0];
+  document.getElementById("pText").textContent=d.scene[1];
+ }catch(e){alert("Ссылка повреждена")}
+}
 load();
 </script></html>
