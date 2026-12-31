@@ -33,7 +33,7 @@ function make(){
  const links=document.getElementById("links");
  links.replaceChildren();
  cards.forEach(p=>{
-  const url=location.href.split("#")[0]+"#card="+enc({name:p.name,card:p.card,scene,cap});
+  const url=location.href.split(/[?#]/)[0]+"?card="+enc({name:p.name,card:p.card,scene,cap});
   const item=document.createElement("div"); item.className="card";
   const name=document.createElement("b"); name.textContent=p.name;
   const link=document.createElement("div"); link.className="link"; link.textContent=url;
@@ -58,15 +58,16 @@ function make(){
  });
 }
 function load(){
- if(!location.hash.startsWith("#card="))return;
+ const token=new URLSearchParams(location.search).get("card")||(location.hash.startsWith("#card=")?location.hash.slice(6):null);
+ if(!token)return;
  try{
-  let d=dec(location.hash.slice(6));
+  let d=dec(token);
   if(!d.card["Биология"]){let h=0;for(let i=0;i<d.name.length;i++)h=(h*31+d.name.charCodeAt(i))>>>0;d.card["Биология"]=decks["Биология"][h%decks["Биология"].length];}
   document.getElementById("home").classList.add("hide");
   document.getElementById("player").classList.remove("hide");
   document.getElementById("pname").textContent=d.name;
   const cards=document.getElementById("cards"); cards.replaceChildren();
-  const key="bunker-opened-"+location.hash.slice(6,30);
+  const key="bunker-opened-"+token.slice(0,24);
   let opened={}; try{opened=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
   Object.entries(d.card).forEach(([k,v])=>{
    const item=document.createElement("div"); item.className="card"+(opened[k]?" opened":"");
