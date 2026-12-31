@@ -8,7 +8,47 @@ const scenes=[["Долгая зима","Холодная зима нарушил
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}
-function make(){let names=document.getElementById("names").value.split(",").map(x=>x.trim()).filter(Boolean);if(names.length<3||names.length>10)return alert("Нужно от 3 до 10 игроков");let cap=+document.getElementById("cap").value;if(cap>=names.length)return alert("Мест должно быть меньше, чем игроков");let scene=scenes[Math.floor(Math.random()*scenes.length)],cards=names.map(name=>({name,card:{}}));for(let k in decks){if(names.length>decks[k].length)return alert("Недостаточно карточек");shuffle(decks[k]).slice(0,names.length).forEach((v,i)=>cards[i].card[k]=v)}document.getElementById("home").classList.add("hide");document.getElementById("host").classList.remove("hide");document.getElementById("scenario").textContent="Сценарий: "+scene[0]+" · мест: "+cap;document.getElementById("scenarioText").textContent=scene[1];document.getElementById("links").innerHTML=cards.map(p=>{let url=location.href.split("#")[0]+"#card="+enc({name:p.name,card:p.card,scene,cap});return '<div class="card"><b>'+p.name.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</b><div class="link">'+url+'</div><button onclick="navigator.clipboard.writeText('+JSON.stringify(url)+').then(()=>alert(\'Ссылка скопирована\'))">Копировать ссылку</button></div>'}).join("")}
+function make(){
+ let names=document.getElementById("names").value.split(",").map(x=>x.trim()).filter(Boolean);
+ if(names.length<3||names.length>10)return alert("Нужно от 3 до 10 игроков");
+ let cap=+document.getElementById("cap").value;
+ if(cap>=names.length)return alert("Мест должно быть меньше, чем игроков");
+ let scene=scenes[Math.floor(Math.random()*scenes.length)],cards=names.map(name=>({name,card:{}}));
+ for(let k in decks){
+  if(names.length>decks[k].length)return alert("Недостаточно карточек");
+  shuffle(decks[k]).slice(0,names.length).forEach((v,i)=>cards[i].card[k]=v);
+ }
+ document.getElementById("home").classList.add("hide");
+ document.getElementById("host").classList.remove("hide");
+ document.getElementById("scenario").textContent="Сценарий: "+scene[0]+" · мест: "+cap;
+ document.getElementById("scenarioText").textContent=scene[1];
+ const links=document.getElementById("links");
+ links.replaceChildren();
+ cards.forEach(p=>{
+  const url=location.href.split("#")[0]+"#card="+enc({name:p.name,card:p.card,scene,cap});
+  const item=document.createElement("div"); item.className="card";
+  const name=document.createElement("b"); name.textContent=p.name;
+  const link=document.createElement("div"); link.className="link"; link.textContent=url;
+  const button=document.createElement("button"); button.type="button"; button.textContent="Копировать ссылку";
+  button.addEventListener("click",async()=>{
+   try{
+    if(navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(url);
+    else {
+     const area=document.createElement("textarea"); area.value=url; area.style.position="fixed"; area.style.opacity="0";
+     document.body.appendChild(area); area.focus(); area.select();
+     const ok=document.execCommand("copy"); area.remove();
+     if(!ok) throw new Error("copy failed");
+    }
+    button.textContent="Скопировано ✓";
+    setTimeout(()=>button.textContent="Копировать ссылку",1800);
+   }catch(e){
+    link.textContent=url;
+    alert("Автокопирование недоступно. Нажми и удерживай ссылку, чтобы скопировать её вручную.");
+   }
+  });
+  item.append(name,link,button); links.append(item);
+ });
+}
 function load(){if(!location.hash.startsWith("#card="))return;try{let d=dec(location.hash.slice(6));document.getElementById("home").classList.add("hide");document.getElementById("player").classList.remove("hide");document.getElementById("pname").textContent=d.name;document.getElementById("cards").innerHTML=Object.entries(d.card).map(([k,v])=>'<div class="card"><div class="tag">'+k+'</div><b>'+v+'</b></div>').join("");document.getElementById("pScenario").textContent=d.scene[0];document.getElementById("pText").textContent=d.scene[1]}catch(e){alert("Ссылка повреждена")}}
 load();
 </script></html>
