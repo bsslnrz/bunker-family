@@ -1,43 +1,14 @@
-БУНКЕР — семейная игра
-БУНКЕР / FAMILY EDITION
-2–10 игроков · 12+
-СЕМЕЙНАЯ ИГРА НА ВЫЖИВАНИЕ
-Кто попадёт
-в бункер?
-Каждый играет со своего телефона. Ведущий раздаёт персональные ссылки, а игроки открывают только собственные карточки. Никакой регистрации и базы данных.
-Создать игру ↗Правила
-Важно: для открытия персональных ссылок на разных телефонах этот HTML-файл сначала нужно разместить по одной общей публичной ссылке (например, на GitHub Pages). База данных для этого не нужна.
-ПРАВИЛА
-Как играть
-Ведущий создаёт игру и вводит имена игроков.
-Сайт перемешивает отдельные колоды характеристик и выдаёт каждому уникальные карточки без повторов в одной категории.
-Ведущий отправляет каждому его личную ссылку. Игрок открывает её на своём телефоне.
-Игроки по очереди рассказывают о своих характеристиках. Секрет можно придержать до нужного момента.
-Голосование проходит устно или на телефоне ведущего. После каждого раунда ведущий отмечает выбывшего.
-Ссылки содержат карточки внутри себя. Не пересылайте чужую ссылку другим игрокам, если хотите сохранить секретность.
-Понятно, создать игру
-ШАГ 1 / НАСТРОЙКА
-Собираем игроков
-Добавьте от 3 до 10 участников. Имена будут указаны в персональных ссылках.
-Имя игрока
-Добавить
-Мест в бункере2 места3 места4 места5 мест6 мест
-Раздать карточки →Назад
-ПАНЕЛЬ ВЕДУЩЕГО
-Комната создана!
-Отправьте каждому его личную ссылку. Игроки увидят только свою карточку.
-Персональные приглашения
-Скопировать все ссылкиПравила
-Если ссылка открывается на этом же телефоне, сначала скопируйте её и отправьте нужному игроку. Не открывайте все ссылки в одном общем браузере.
-ХОД ИГРЫ
-Голосование
-После обсуждения выберите, кто покидает отбор. Это управление находится у ведущего и не требует синхронизации между телефонами.
-Подтвердить выбываниеНовая игра
-ЛИЧНАЯ КАРТОЧКА ИГРОКА
-🪪
-Эти характеристики видны только по твоей персональной ссылке.
-Не показывай экран другим, пока не решишь раскрыть характеристику во время обсуждения.
-СИТУАЦИЯ
-Скрыть карточки
-Сохрани эту ссылку, чтобы вернуться к своим карточкам.
-БУНКЕР · FAMILY EDITION · Без регистрации и базы данных
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a15"><title>Бункер — Family Edition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a15;color:#f4efdf;font:16px system-ui;padding:22px}main{max-width:720px;margin:auto}h1{font-size:clamp(42px,9vw,68px);line-height:.95;margin:25px 0}em{color:#c8e58e;font-style:normal}.muted{color:#b8c5b9;line-height:1.6}.panel{background:#1b2a21;border:1px solid #405a46;border-radius:18px;padding:20px;margin:16px 0}button,input,select{font:inherit;border-radius:10px;padding:11px;border:1px solid #58705d}button{background:#c8e58e;color:#172219;font-weight:800;cursor:pointer}input,select{background:#142019;color:#fff;max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0}.link{overflow-wrap:anywhere;font-size:12px;background:#142019;padding:10px;border-radius:8px;flex:1}.card{background:#26392d;border:1px solid #49614c;padding:14px;border-radius:12px;margin:8px 0}.tag{color:#c8e58e;font-size:12px;font-weight:800;letter-spacing:2px}.hide{display:none}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style><main><div class="tag">БУНКЕР / FAMILY EDITION</div><section id="home"><h1>Кто попадёт<br>в <em>бункер?</em></h1><p class="muted">Семейная игра на выживание. Каждый участник открывает свою карточку на телефоне. Без регистрации и базы данных.</p><div class="panel"><b>Создать игру</b><p class="muted">Введи имена игроков через запятую (от 3 до 10).</p><input id="names" style="width:100%" placeholder="Алия, Данияр, Мама, Папа"><p class="row">Мест в бункере <select id="cap"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></p><button onclick="make()">Раздать карточки →</button></div></section><section id="host" class="hide panel"><h2>Персональные ссылки</h2><p class="muted">Отправь каждому только его ссылку.</p><div id="links"></div><h3 id="scenario"></h3><p class="muted" id="scenarioText"></p><button onclick="location.reload()">Новая игра</button></section><section id="player" class="hide"><div class="panel"><div class="tag">ТВОЯ ЛИЧНАЯ КАРТОЧКА</div><h2 id="pname"></h2><p class="muted">Не показывай экран другим до обсуждения.</p><div id="cards" class="grid"></div><h3 id="pScenario"></h3><p class="muted" id="pText"></p></div></section></main>
+<script>
+const decks={Профессия:["Ветеринар","Учитель","Инженер","Повар","Садовник","Врач","Программист","Механик","Музыкант","Фермер"],Навык:["Первая помощь","Ремонт техники","Выращивание овощей","Очистка воды","Переговоры","Строительство","Готовка","Навигация","Шитьё","Планирование запасов"],Здоровье:["Отличная форма","Нужен отдых","Сезонная аллергия","Выносливый","Нужны очки","Чувствителен к жаре","Хорошо переносит холод"],Багаж:["Аптечка","Инструменты","Семена","Фильтр для воды","Радиоприёмник","Тёплые одеяла","Фонарик","Карта местности","Запас батареек","Набор посуды"],Характер:["Наблюдательный","Терпеливый","Общительный","Практичный","С чувством юмора","Внимателен к деталям","Умеет слушать"],Секрет:["Собрал прибор из подручных вещей","Знает много полезных игр","Однажды организовал большое мероприятие","Умеет чинить бытовые вещи","Ведёт подробные записи","Легко находит общий язык"]};
+const scenes=[["Долгая зима","Холодная зима нарушила снабжение региона. Бункер рассчитан на длительное проживание."],["Большой паводок","Вода затопила дороги и часть поселений. Нужно обустроить безопасное место."],["Сбой энергосистемы","Регион остался без электричества и связи. Неизвестно, когда всё заработает снова."],["Пыльная буря","Буря сделала воздух снаружи непригодным. В бункере есть фильтрация."]];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function make(){let names=document.getElementById("names").value.split(",").map(x=>x.trim()).filter(Boolean);if(names.length<3||names.length>10)return alert("Нужно от 3 до 10 игроков");let cap=+document.getElementById("cap").value;if(cap>=names.length)return alert("Мест должно быть меньше, чем игроков");let scene=scenes[Math.floor(Math.random()*scenes.length)],cards=names.map(name=>({name,card:{}}));for(let k in decks){if(names.length>decks[k].length)return alert("Недостаточно карточек");shuffle(decks[k]).slice(0,names.length).forEach((v,i)=>cards[i].card[k]=v)}document.getElementById("home").classList.add("hide");document.getElementById("host").classList.remove("hide");document.getElementById("scenario").textContent="Сценарий: "+scene[0]+" · мест: "+cap;document.getElementById("scenarioText").textContent=scene[1];document.getElementById("links").innerHTML=cards.map(p=>{let url=location.href.split("#")[0]+"#card="+enc({name:p.name,card:p.card,scene,cap});return '<div class="card"><b>'+p.name.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</b><div class="link">'+url+'</div><button onclick="navigator.clipboard.writeText('+JSON.stringify(url)+').then(()=>alert(\'Ссылка скопирована\'))">Копировать ссылку</button></div>'}).join("")}
+function load(){if(!location.hash.startsWith("#card="))return;try{let d=dec(location.hash.slice(6));document.getElementById("home").classList.add("hide");document.getElementById("player").classList.remove("hide");document.getElementById("pname").textContent=d.name;document.getElementById("cards").innerHTML=Object.entries(d.card).map(([k,v])=>'<div class="card"><div class="tag">'+k+'</div><b>'+v+'</b></div>').join("");document.getElementById("pScenario").textContent=d.scene[0];document.getElementById("pText").textContent=d.scene[1]}catch(e){alert("Ссылка повреждена")}}
+load();
+</script></html>
